@@ -22,7 +22,9 @@ demos=(
     "lockfree.LockFreeAtomics.LockFreeAtomicsDemo:Lock-Free Atomics (CAS operations)"
     "lockfree.RingBuffer.RingBufferDemo:Ring Buffer (lock-free circular buffer)"
     "lockfree.CompletableFutureDemo.CompletableFutureDemo:CompletableFuture (volatile + CAS)"
-    "lockfree.ThreadPoolDemo.LockFreeThreadPoolDemo:Lock-Free Thread Pools (Michael & Scott + work-stealing)"
+    "lockfree.LockFreeForkJoin.LockFreeForkJoinDemo:Lock-Free Fork-Join (work-stealing deques)"
+    "lockfree.LockFreeFixedPool.LockFreeFixedPoolDemo:Lock-Free Fixed Pool (Michael & Scott queue)"
+    "lockfree.LockFreeWorkStealing.LockFreeWorkStealingDemo:Lock-Free Work-Stealing (enhanced with statistics)"
 )
 
 # Run each demo

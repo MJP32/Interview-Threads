@@ -26,7 +26,9 @@ lockfree_demos=(
     "lockfree.LockFreeAtomics.LockFreeAtomicsDemo:Lock-Free Atomics Pattern"
     "lockfree.RingBuffer.RingBufferDemo:Ring Buffer Pattern"
     "lockfree.CompletableFutureDemo.CompletableFutureDemo:CompletableFuture Pattern"
-    "lockfree.ThreadPoolDemo.LockFreeThreadPoolDemo:Lock-Free Thread Pools Pattern"
+    "lockfree.LockFreeForkJoin.LockFreeForkJoinDemo:Lock-Free Fork-Join Pattern"
+    "lockfree.LockFreeFixedPool.LockFreeFixedPoolDemo:Lock-Free Fixed Pool Pattern"
+    "lockfree.LockFreeWorkStealing.LockFreeWorkStealingDemo:Lock-Free Work-Stealing Pattern"
 )
 
 for demo_info in "${lockfree_demos[@]}"; do

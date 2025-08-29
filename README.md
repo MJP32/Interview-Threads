@@ -13,7 +13,9 @@ Patterns that use **no locks** and rely on atomic operations, immutability, or t
 | **Lock-Free Atomics** | `LockFreeAtomicsDemo.java` | AtomicLong, LongAdder with CAS |
 | **Ring Buffer** | `RingBufferDemo.java` | CAS-based circular buffer |
 | **CompletableFuture** | `CompletableFutureDemo.java` | Volatile fields + CAS operations |
-| **Lock-Free Thread Pools** | `LockFreeThreadPoolDemo.java` | Michael & Scott queue + work-stealing deques |
+| **Lock-Free Fork-Join** | `LockFreeForkJoinDemo.java` | Work-stealing deques with CAS operations |
+| **Lock-Free Fixed Pool** | `LockFreeFixedPoolDemo.java` | Michael & Scott lock-free queue |
+| **Lock-Free Work-Stealing** | `LockFreeWorkStealingDemo.java` | Enhanced work-stealing with steal detection |
 
 ### Why These Are Lock-Free:
 - **Immutability**: No synchronization needed since data never changes
@@ -21,7 +23,9 @@ Patterns that use **no locks** and rely on atomic operations, immutability, or t
 - **Atomics**: Hardware-level compare-and-swap operations
 - **Ring Buffer**: Lock-free algorithms using atomic pointers
 - **CompletableFuture**: Uses volatile + CAS internally
-- **Lock-Free Thread Pools**: Michael & Scott queue algorithm + CAS-based work-stealing
+- **Lock-Free Fork-Join**: Work-stealing deques using Chase-Lev algorithm
+- **Lock-Free Fixed Pool**: Michael & Scott queue algorithm with CAS operations
+- **Lock-Free Work-Stealing**: Enhanced work-stealing with statistics and load balancing
 
 ## 🔒 **Lock-Based Patterns** (src/lockbased/)
 
@@ -70,7 +74,9 @@ java -cp src lockfree.Confinement.ThreadConfinementDemo
 java -cp src lockfree.LockFreeAtomics.LockFreeAtomicsDemo
 java -cp src lockfree.RingBuffer.RingBufferDemo
 java -cp src lockfree.CompletableFutureDemo.CompletableFutureDemo
-java -cp src lockfree.ThreadPoolDemo.LockFreeThreadPoolDemo
+java -cp src lockfree.LockFreeForkJoin.LockFreeForkJoinDemo
+java -cp src lockfree.LockFreeFixedPool.LockFreeFixedPoolDemo
+java -cp src lockfree.LockFreeWorkStealing.LockFreeWorkStealingDemo
 
 # Run lock-based demos  
 java -cp src lockbased.Synchronization.SynchronizationDemo
@@ -97,7 +103,9 @@ java -cp src potentially_lockfree.ProducerConsumer.ProducerConsumerDemo
 | Lock-Free Atomics | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
 | Ring Buffer | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
 | CompletableFuture | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ |
-| Lock-Free Thread Pools | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
+| Lock-Free Fork-Join | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
+| Lock-Free Fixed Pool | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Lock-Free Work-Stealing | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
 
 ### Lock-Based Patterns  
 | Pattern | Throughput | Latency | Scalability | Memory |
