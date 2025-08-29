@@ -20,6 +20,7 @@ javac src/*/*/*/*.java
 - **Lock-Free Atomics** - Hardware CAS operations
 - **Ring Buffer** - CAS-based circular buffer
 - **CompletableFuture** - Volatile + CAS internally
+- **Lock-Free Thread Pools** - Michael & Scott queue + work-stealing deques
 
 ### ❌ **Lock-Based Patterns**  
 - **Synchronization** - `synchronized` blocks
@@ -58,6 +59,7 @@ javac src/*/*/*/*.java
 | Ring Buffer | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
 | Immutability | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
 | CompletableFuture | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Lock-Free Thread Pools | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
 
 ### Lock-Based Performance
 | Pattern | Throughput | Latency | When to Use |
