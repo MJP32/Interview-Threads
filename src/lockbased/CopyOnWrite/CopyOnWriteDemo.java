@@ -1,4 +1,4 @@
-package CopyOnWrite;
+package lockbased.CopyOnWrite;
 
 import java.util.*;
 import java.util.concurrent.*;

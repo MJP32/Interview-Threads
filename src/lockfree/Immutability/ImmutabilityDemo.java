@@ -1,4 +1,4 @@
-package Immutability;
+package lockfree.Immutability;
 
 import java.util.concurrent.CountDownLatch;
 

@@ -1,4 +1,4 @@
-package RingBuffer;
+package lockfree.RingBuffer;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;

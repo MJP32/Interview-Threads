@@ -1,4 +1,4 @@
-package Synchronization;
+package lockbased.Synchronization;
 
 import java.util.*;
 import java.util.concurrent.*;

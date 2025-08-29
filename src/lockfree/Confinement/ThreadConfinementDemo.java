@@ -1,4 +1,4 @@
-package Confinement;
+package lockfree.Confinement;
 
 import java.text.DecimalFormat;
 import java.util.*;

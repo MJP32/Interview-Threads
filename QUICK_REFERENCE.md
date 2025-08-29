@@ -4,108 +4,187 @@
 
 ```bash
 # Compile all
-javac src/*/*.java
+javac src/*/*/*/*.java
 
-# Run all demos
-./run_all_demos.sh
-
-# Run specific demo
-java -cp src Immutability.ImmutabilityDemo
+# Run by category
+./run_lockfree_demos.sh     # Lock-free patterns
+./run_lockbased_demos.sh    # Lock-based patterns  
+./run_all_demos.sh          # Everything
 ```
 
-## 🎯 Pattern Cheat Sheet
+## 🚫 Lock-Free vs 🔒 Lock-Based Classification
 
-### When to Use Each Pattern
+### ✅ **TRUE Lock-Free Patterns**
+- **Immutability** - No locks needed (data never changes)
+- **Thread Confinement** - No sharing (ThreadLocal)
+- **Lock-Free Atomics** - Hardware CAS operations
+- **Ring Buffer** - CAS-based circular buffer
+- **CompletableFuture** - Volatile + CAS internally
 
-| **Scenario** | **Best Pattern** | **Why** |
-|--------------|------------------|---------|
-| Sharing read-only data | **Immutability** | No locks needed |
-| Thread-specific caches | **Thread Confinement** | Zero contention |
-| High-frequency counters | **Lock-Free Atomics** | Maximum throughput |
-| Read >> Write workloads | **Copy-On-Write** | Excellent read perf |
-| Data pipeline | **Producer-Consumer** | Natural flow control |
-| Ultra-low latency | **Ring Buffer** | Lock-free + pre-allocated |
-| Rare conflicts | **Optimistic Locking** | Less blocking |
-| Need strong consistency | **Synchronization** | Simple correctness |
+### ❌ **Lock-Based Patterns**  
+- **Synchronization** - `synchronized` blocks
+- **Copy-On-Write** - `synchronized` methods
+- **Read/Write Locks** - ReentrantReadWriteLock
+- **Barriers** - CountDownLatch, CyclicBarrier
+- **Semaphores** - Internal locks + blocking
+- **Stamped Locks** - Still a lock mechanism
+- **Optimistic Locking** - ConcurrentHashMap uses locks
 
-### Performance Quick Guide
+### ⚖️ **Implementation Dependent**
+- **Fork/Join** - Work-stealing (lock-free) vs traditional pools
+- **Thread Pools** - ForkJoinPool vs FixedThreadPool
+- **Producer-Consumer** - Depends on queue type
 
-| **Pattern** | **🚀 Throughput** | **⚡ Latency** | **💾 Memory** |
-|-------------|-------------------|----------------|----------------|
-| Immutability | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ |
-| Thread Confinement | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
-| Synchronization | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ |
+## 🎯 Pattern Selection Matrix
+
+| **Scenario** | **Lock-Free Choice** | **Lock-Based Choice** |
+|--------------|---------------------|----------------------|
+| **Read-only data** | Immutability | Copy-On-Write |
+| **Thread isolation** | Thread Confinement | - |
+| **High-freq counters** | Lock-Free Atomics | Synchronized |
+| **Ultra-low latency** | Ring Buffer | - |
+| **Async processing** | CompletableFuture | Barriers |
+| **Resource pools** | - | Semaphores |
+| **Reader-heavy** | Immutability | Read/Write Locks |
+| **Complex coordination** | - | Barriers/Semaphores |
+
+## 🚀 Performance Quick Guide
+
+### Lock-Free Performance (⭐ = Better)
+| Pattern | Throughput | Latency | Scalability |
+|---------|------------|---------|-------------|
+| Thread Confinement | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
 | Lock-Free Atomics | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
-| Copy-On-Write | ⭐⭐⭐⭐ (reads) | ⭐⭐⭐⭐ (reads) | ⭐⭐ |
-| Producer-Consumer | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ |
 | Ring Buffer | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
-| Optimistic Locking | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Immutability | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| CompletableFuture | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ |
 
-## 🔧 Implementation Quick Tips
+### Lock-Based Performance
+| Pattern | Throughput | Latency | When to Use |
+|---------|------------|---------|-------------|
+| Stamped Locks | ⭐⭐⭐⭐ | ⭐⭐⭐ | Read-heavy with occasional writes |
+| Read/Write Locks | ⭐⭐⭐ | ⭐⭐⭐ | Clear read/write separation |
+| Copy-On-Write | ⭐⭐⭐⭐ (reads) | ⭐⭐⭐⭐ (reads) | Very rare writes |
+| Synchronization | ⭐⭐ | ⭐⭐ | Simple coordination |
+| Barriers/Semaphores | ⭐⭐ | ⭐⭐ | Complex synchronization |
 
-### Immutability
+## 🔧 Implementation Cheat Sheet
+
+### Lock-Free Patterns
 ```java
-// Make class final, fields final
+// Immutability
 final class Data {
     final String value;
-    Data withNewValue(String v) { return new Data(v); }
+    Data withChange(String v) { return new Data(v); }
 }
-volatile Data current; // For visibility
-```
+volatile Data current; // Atomic reference swap
 
-### Thread Confinement
-```java
-ThreadLocal<Formatter> formatter = 
-    ThreadLocal.withInitial(() -> new Formatter());
-```
+// Thread Confinement  
+ThreadLocal<StringBuilder> buffer = ThreadLocal.withInitial(StringBuilder::new);
 
-### Lock-Free Atomics
-```java
+// Lock-Free Atomics
 AtomicLong counter = new AtomicLong();
-counter.incrementAndGet(); // Lock-free increment
-```
+counter.compareAndSet(expected, newValue); // CAS operation
 
-### Copy-On-Write
-```java
-volatile List<String> list = new ArrayList<>();
-synchronized void add(String item) {
-    List<String> newList = new ArrayList<>(list);
-    newList.add(item);
-    list = newList; // Atomic update
-}
-```
-
-### Producer-Consumer
-```java
-BlockingQueue<Task> queue = new LinkedBlockingQueue<>();
-queue.put(task); // Producer
-Task task = queue.take(); // Consumer
-```
-
-### Ring Buffer
-```java
-// Power-of-2 size for fast modulo
-int capacity = 1024;
+// Ring Buffer (simplified)
 AtomicLong writePos = new AtomicLong();
-AtomicLong readPos = new AtomicLong();
+AtomicLong readPos = new AtomicLong(); 
+// Use CAS for position updates
+
+// CompletableFuture
+CompletableFuture.supplyAsync(() -> compute())
+    .thenApply(this::transform)
+    .thenAccept(this::process);
 ```
 
-### Optimistic Locking
+### Lock-Based Patterns
 ```java
-class Versioned<T> {
-    final T data;
-    final long version;
+// Synchronization
+synchronized(lock) { /* critical section */ }
+
+// Read/Write Locks
+ReadWriteLock rwLock = new ReentrantReadWriteLock();
+rwLock.readLock().lock();   // Multiple readers
+rwLock.writeLock().lock();  // Exclusive writer
+
+// Barriers
+CountDownLatch latch = new CountDownLatch(N);
+latch.countDown(); // Each thread
+latch.await();     // Wait for all
+
+// Semaphores
+Semaphore sem = new Semaphore(permits);
+sem.acquire(); // May block
+sem.release(); // Release permit
+
+// Stamped Locks
+StampedLock sl = new StampedLock();
+long stamp = sl.tryOptimisticRead(); // Lock-free attempt
+if (!sl.validate(stamp)) {
+    // Fall back to pessimistic read
+    stamp = sl.readLock();
 }
-// CAS update with version check
 ```
 
-## ⚠️ Common Pitfalls
+## ⚠️ Common Gotchas
 
-- **Immutability**: Memory overhead from object creation
-- **Thread Confinement**: Data must truly be confined
-- **Synchronization**: Deadlock potential with multiple locks
-- **Atomics**: ABA problem with references
-- **Copy-On-Write**: Memory spikes during writes
-- **Producer-Consumer**: Queue sizing and backpressure
-- **Ring Buffer**: Power-of-2 sizing requirement
-- **Optimistic**: Starvation under high contention
+### Lock-Free Pitfalls
+- **ABA Problem**: Value changes A→B→A, CAS succeeds incorrectly
+- **Live Lock**: Threads keep retrying, no progress
+- **Memory Ordering**: Volatile/CAS don't guarantee ordering of other operations
+- **Complexity**: Much harder to debug and reason about
+
+### Lock-Based Pitfalls  
+- **Deadlock**: Thread A waits for B, B waits for A
+- **Priority Inversion**: Low priority thread blocks high priority
+- **Lock Contention**: All threads fighting for same lock
+- **Context Switching**: OS overhead from blocking
+
+## 🧪 Testing Strategies
+
+### Lock-Free Testing
+```bash
+# Stress test with many threads
+java -cp src lockfree.LockFreeAtomics.LockFreeAtomicsDemo
+
+# Look for:
+# - Live lock (threads spinning)
+# - ABA problems (incorrect results)
+# - Performance degradation under contention
+```
+
+### Lock-Based Testing
+```bash
+# Test for deadlocks
+java -cp src lockbased.ReadWriteLockDemo.ReadWriteLockDemo
+
+# Look for:
+# - Deadlock detection
+# - Fair vs unfair lock behavior  
+# - Performance under different read/write ratios
+```
+
+## 📊 When to Use What
+
+### Ultra-High Performance (Finance, Gaming)
+✅ **Lock-Free**: Ring Buffer, Atomics, Thread Confinement  
+❌ **Avoid**: Any blocking operations
+
+### Web Applications  
+✅ **Lock-Based**: Copy-On-Write, Read/Write Locks  
+⚖️ **Mixed**: CompletableFuture for async processing
+
+### Embedded/Real-Time Systems
+✅ **Lock-Free**: Immutability, Thread Confinement  
+❌ **Avoid**: Anything that can block unpredictably
+
+### Enterprise Applications
+✅ **Lock-Based**: Barriers, Semaphores for coordination  
+✅ **Lock-Free**: Atomics for metrics/counters
+
+## 🔗 Quick Links
+
+- **All Demos**: `./run_all_demos.sh`
+- **Validation**: `./validate_demos.sh`  
+- **Performance**: Compare lock-free vs lock-based versions
+- **Deep Dive**: See main README.md for detailed explanations

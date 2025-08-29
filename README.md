@@ -1,208 +1,167 @@
-# Thread Safety Patterns Demo
+# Thread Safety Patterns Demo - Lock-Free vs Lock-Based
 
-This repository demonstrates 8 essential thread safety patterns used in concurrent Java applications. Each pattern is implemented as a standalone demo class with its own main method, making it easy to understand and experiment with different concurrency approaches.
+This repository demonstrates concurrency patterns in Java, organized by their lock usage characteristics. Understanding whether a pattern is truly lock-free is crucial for performance-critical applications.
 
-## Patterns Overview
+## 🚫 **Lock-Free Patterns** (src/lockfree/)
 
-| Pattern | Use Case | Key Benefits |
-|---------|----------|--------------|
-| **Immutability** | Safe data sharing | No synchronization needed |
-| **Thread Confinement** | Isolated thread state | Zero contention |
-| **Synchronization** | Coordinated access | Simple correctness guarantee |
-| **Lock-Free Atomics** | High-performance counters | Maximum throughput |
-| **Copy-On-Write** | Read-heavy workloads | Excellent read performance |
-| **Producer-Consumer** | Pipeline processing | Natural flow control |
-| **Ring Buffer** | Ultra-low latency | Minimal allocation overhead |
-| **Optimistic Locking** | Low-contention updates | Reduced blocking |
+Patterns that use **no locks** and rely on atomic operations, immutability, or thread isolation.
 
-## Running the Demos
+| Pattern | Implementation | Key Technique |
+|---------|----------------|---------------|
+| **Immutability** | `ImmutabilityDemo.java` | Immutable objects + volatile references |
+| **Thread Confinement** | `ThreadConfinementDemo.java` | ThreadLocal storage |  
+| **Lock-Free Atomics** | `LockFreeAtomicsDemo.java` | AtomicLong, LongAdder with CAS |
+| **Ring Buffer** | `RingBufferDemo.java` | CAS-based circular buffer |
+| **CompletableFuture** | `CompletableFutureDemo.java` | Volatile fields + CAS operations |
 
-Each demo can be run independently:
+### Why These Are Lock-Free:
+- **Immutability**: No synchronization needed since data never changes
+- **Thread Confinement**: No sharing means no synchronization required  
+- **Atomics**: Hardware-level compare-and-swap operations
+- **Ring Buffer**: Lock-free algorithms using atomic pointers
+- **CompletableFuture**: Uses volatile + CAS internally
+
+## 🔒 **Lock-Based Patterns** (src/lockbased/)
+
+Patterns that use **explicit locks** or **blocking synchronization**.
+
+| Pattern | Implementation | Locking Mechanism |
+|---------|----------------|-------------------|
+| **Synchronization** | `SynchronizationDemo.java` | synchronized blocks |
+| **Copy-On-Write** | `CopyOnWriteDemo.java` | synchronized methods |
+| **Optimistic Locking** | `OptimisticLockingDemo.java` | ConcurrentHashMap (uses locks) |
+| **Read/Write Locks** | `ReadWriteLockDemo.java` | ReentrantReadWriteLock |
+| **Barriers** | `BarrierDemo.java` | CountDownLatch, CyclicBarrier, Phaser |
+| **Semaphores** | `SemaphoreDemo.java` | Semaphore with internal locks |
+| **Stamped Locks** | `StampedLockDemo.java` | StampedLock (still a lock) |
+
+### Why These Use Locks:
+- **Copy-On-Write**: Uses `synchronized` for write operations
+- **Optimistic Locking**: ConcurrentHashMap uses segment locks internally
+- **Barriers/Semaphores**: Use locks and condition variables internally
+- **StampedLock**: Despite "optimistic" reads, it's still lock-based
+
+## ⚖️ **Potentially Lock-Free** (src/potentially_lockfree/)
+
+Patterns that **can be** lock-free depending on implementation details.
+
+| Pattern | Implementation | Lock-Free Conditions |
+|---------|----------------|----------------------|
+| **Fork/Join Framework** | `ForkJoinDemo.java` | Uses work-stealing queues (CAS-based) |
+| **Thread Pools** | `ThreadPoolDemo.java` | ForkJoinPool is lock-free, others aren't |
+| **Producer-Consumer** | `ProducerConsumerDemo.java` | Depends on queue implementation |
+
+### Implementation Dependency:
+- **ForkJoinPool**: Work-stealing deques use CAS operations
+- **FixedThreadPool**: Uses BlockingQueue (lock-based)
+- **Producer-Consumer**: Lock-free if using lock-free queues
+
+## 🏃‍♂️ Quick Start
 
 ```bash
 # Compile all demos
-javac src/*/*.java
+javac src/*/*/*/*.java
 
-# Run individual demos
-java -cp src Immutability.ImmutabilityDemo
-java -cp src Confinement.ThreadConfinementDemo
-java -cp src Synchronization.SynchronizationDemo
-java -cp src LockFreeAtomics.LockFreeAtomicsDemo
-java -cp src CopyOnWrite.CopyOnWriteDemo
-java -cp src ProducerConsumer.ProducerConsumerDemo
-java -cp src RingBuffer.RingBufferDemo
-java -cp src OptimisticLocking.OptimisticLockingDemo
+# Run lock-free demos
+java -cp src lockfree.Immutability.ImmutabilityDemo
+java -cp src lockfree.Confinement.ThreadConfinementDemo
+java -cp src lockfree.LockFreeAtomics.LockFreeAtomicsDemo
+java -cp src lockfree.RingBuffer.RingBufferDemo
+java -cp src lockfree.CompletableFutureDemo.CompletableFutureDemo
+
+# Run lock-based demos  
+java -cp src lockbased.Synchronization.SynchronizationDemo
+java -cp src lockbased.CopyOnWrite.CopyOnWriteDemo
+java -cp src lockbased.ReadWriteLockDemo.ReadWriteLockDemo
+java -cp src lockbased.BarrierDemo.BarrierDemo
+java -cp src lockbased.SemaphoreDemo.SemaphoreDemo
+java -cp src lockbased.StampedLockDemo.StampedLockDemo
+java -cp src lockbased.OptimisticLocking.OptimisticLockingDemo
+
+# Run potentially lock-free demos
+java -cp src potentially_lockfree.ForkJoinDemo.ForkJoinDemo
+java -cp src potentially_lockfree.ThreadPoolDemo.ThreadPoolDemo
+java -cp src potentially_lockfree.ProducerConsumer.ProducerConsumerDemo
 ```
 
-## Pattern Details
+## 📊 Performance Characteristics
 
-### 1. Immutability Pattern
-**Location**: `src/Immutability/ImmutabilityDemo.java`
+### Lock-Free Patterns
+| Pattern | Throughput | Latency | Scalability | Memory |
+|---------|------------|---------|-------------|--------|
+| Immutability | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ |
+| Thread Confinement | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
+| Lock-Free Atomics | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Ring Buffer | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| CompletableFuture | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ |
 
-**Concept**: Multiple threads safely update market data without locks
+### Lock-Based Patterns  
+| Pattern | Throughput | Latency | Scalability | Memory |
+|---------|------------|---------|-------------|--------|
+| Synchronization | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ |
+| Copy-On-Write | ⭐⭐⭐⭐ (reads) | ⭐⭐⭐⭐ (reads) | ⭐⭐⭐ | ⭐⭐ |
+| Read/Write Locks | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Barriers | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ |
+| Semaphores | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ |
+| Stamped Locks | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ |
 
-**How it Works**:
-- Uses immutable `MarketData` objects that never change after creation
-- Updates create new objects instead of modifying existing ones
-- `volatile` reference ensures visibility of latest data
-- Thread-safe by construction - no synchronization needed
+## 🎯 Pattern Selection Guide
 
-**Key Classes**:
-- `MarketData` (immutable) - Contains bid/ask prices with timestamp
-- `MarketDataFeed` - Manages volatile reference to latest data
+### Choose Lock-Free When:
+- **Ultra-low latency** is critical
+- **Maximum throughput** required
+- **Predictable performance** needed
+- Working with **simple data structures**
 
-**When to Use**: When data can be modeled as immutable snapshots
+### Choose Lock-Based When:  
+- **Complex coordination** required
+- **Strong consistency** guarantees needed
+- **Simplicity** over performance
+- Working with **legacy code**
 
-### 2. Thread Confinement Pattern
-**Location**: `src/Confinement/ThreadConfinementDemo.java`
+### Real-World Examples:
 
-**Concept**: Each thread has its own formatter and accumulator
+**Lock-Free Good For:**
+- High-frequency trading systems
+- Real-time gaming engines  
+- Embedded systems
+- Performance counters/metrics
 
-**How it Works**:
-- `ThreadLocal` variables provide each thread with isolated storage
-- No sharing means no synchronization required
-- Each thread operates on its own private data structures
-- Perfect for thread-specific utilities and caches
+**Lock-Based Good For:**
+- Database transactions
+- Web application state
+- Configuration management
+- Complex business logic
 
-**Key Classes**:
-- `OrderProcessor` - Uses ThreadLocal for DecimalFormat and List accumulator
-- `ProcessOrder` - Simple order data structure
+## 🔬 Advanced Topics
 
-**When to Use**: When threads can work independently on separate data
+### ABA Problem
+Lock-free algorithms can suffer from the ABA problem. Our demos show mitigation strategies:
+- **Versioning** (OptimisticLocking)  
+- **Hazard pointers** (advanced technique)
 
-### 3. Synchronization Pattern
-**Location**: `src/Synchronization/SynchronizationDemo.java`
+### Memory Ordering
+Lock-free code must consider:
+- **Volatile semantics** (visibility guarantees)
+- **CAS operations** (atomic read-modify-write)
+- **Memory barriers** (ordering guarantees)
 
-**Concept**: Compares coarse vs fine-grained locking performance
+### Debugging Lock-Free Code
+- Use **stress testing** with high thread counts
+- Monitor for **live-lock** and **starvation**
+- Profile **CAS failure rates**
 
-**How it Works**:
-- **Coarse-grained**: Single lock protects entire data structure
-- **Fine-grained**: Multiple locks (lock striping) for different data segments
-- Demonstrates performance impact of lock granularity
-- Shows how lock contention affects throughput
+## 📚 Further Reading
 
-**Key Classes**:
-- `PositionManager` - Uses single lock (coarse-grained)
-- `OrderBook` - Uses striped locks (fine-grained)
-- `Position`, `BookOrder` - Data structures
-
-**When to Use**: When you need guaranteed consistency with acceptable performance cost
-
-### 4. Lock-Free Atomics Pattern
-**Location**: `src/LockFreeAtomics/LockFreeAtomicsDemo.java`
-
-**Concept**: High-performance trade statistics tracking
-
-**How it Works**:
-- Uses atomic variables (`AtomicLong`, `LongAdder`) for lock-free operations
-- CPU-level compare-and-swap operations ensure atomicity
-- No thread blocking, maximum throughput potential
-- Ideal for counters and simple aggregations
-
-**Key Classes**:
-- `TradingStats` - Lock-free statistics with AtomicLong counters
-- `Trade` - Trade data structure
-
-**When to Use**: High-frequency updates to simple numeric data
-
-### 5. Copy-On-Write Pattern
-**Location**: `src/CopyOnWrite/CopyOnWriteDemo.java`
-
-**Concept**: Efficient read-heavy workload handling
-
-**How it Works**:
-- Reads access current data structure without locking
-- Writes create complete copy of data structure
-- Updates are atomic reference swaps
-- Optimized for scenarios with many readers, few writers
-
-**Key Classes**:
-- `SymbolWatchlist` - Copy-on-write list implementation
-
-**When to Use**: Read-heavy workloads where writes are infrequent
-
-### 6. Producer-Consumer Pattern
-**Location**: `src/ProducerConsumer/ProducerConsumerDemo.java`
-
-**Concept**: Market data pipeline with BlockingQueue
-
-**How it Works**:
-- `BlockingQueue` coordinates between producers and consumers
-- Automatic blocking when queue is empty (consumers) or full (producers)
-- Natural backpressure mechanism
-- Thread-safe coordination without explicit synchronization
-
-**Key Classes**:
-- `MarketDataPipeline` - Manages producer/consumer threads
-- `MarketTick` - Market data message
-
-**When to Use**: Pipeline processing with natural flow control needs
-
-### 7. Ring Buffer Pattern
-**Location**: `src/RingBuffer/RingBufferDemo.java`
-
-**Concept**: Ultra-low latency lock-free message passing
-
-**How it Works**:
-- Fixed-size circular buffer with atomic head/tail pointers
-- Lock-free operations using compare-and-swap
-- Pre-allocated memory reduces garbage collection pressure
-- Optimized for high-frequency, low-latency messaging
-
-**Key Classes**:
-- `LockFreeRingBuffer` - Lock-free circular buffer implementation
-
-**When to Use**: Ultra-low latency requirements, high-frequency messaging
-
-### 8. Optimistic Locking Pattern
-**Location**: `src/OptimisticLocking/OptimisticLockingDemo.java`
-
-**Concept**: Concurrent updates with version control
-
-**How it Works**:
-- Each data item has a version number
-- Updates succeed only if version hasn't changed
-- Failed updates retry with exponential backoff
-- Reduces blocking compared to pessimistic locking
-
-**Key Classes**:
-- `OptimisticOrderManager` - Version-based order management
-- `VersionedOrder` - Order with version number
-- `Order` - Basic order data
-
-**When to Use**: Low-contention scenarios where conflicts are rare
-
-## Performance Characteristics
-
-| Pattern | Throughput | Latency | Memory | Complexity |
-|---------|------------|---------|---------|------------|
-| Immutability | Medium | Low | High* | Low |
-| Thread Confinement | High | Very Low | Medium | Low |
-| Synchronization | Low-Medium | Medium-High | Low | Medium |
-| Lock-Free Atomics | Very High | Low | Low | Medium |
-| Copy-On-Write | High (reads) | Low (reads) | High* | Medium |
-| Producer-Consumer | Medium | Medium | Medium | Low |
-| Ring Buffer | Very High | Very Low | Low | High |
-| Optimistic Locking | High | Low-Medium | Low | High |
-
-*Memory usage depends on update frequency and object lifecycle
-
-## Choosing the Right Pattern
-
-**For Maximum Performance**: Lock-Free Atomics, Ring Buffer
-**For Simplicity**: Immutability, Thread Confinement
-**For Read-Heavy Loads**: Copy-On-Write
-**For Pipeline Processing**: Producer-Consumer
-**For Low Contention**: Optimistic Locking
-**For Strong Consistency**: Synchronization
-
-## Additional Resources
-
-- [Java Concurrency in Practice](https://jcip.net/)
+- [Java Memory Model](http://www.cs.umd.edu/~pugh/java/memoryModel/)
 - [The Art of Multiprocessor Programming](https://www.amazon.com/Art-Multiprocessor-Programming-Revised-Reprint/dp/0123973376)
 - [Mechanical Sympathy Blog](https://mechanical-sympathy.blogspot.com/)
-- [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/)
+- [JEP 266: More Concurrency Updates](https://openjdk.org/jeps/266)
 
-## Contributing
+## 🤝 Contributing
 
-Feel free to submit improvements, additional patterns, or performance optimizations via pull requests.
+Improvements welcome! Focus areas:
+- Additional lock-free algorithms
+- Performance benchmarking
+- Memory usage analysis
+- Platform-specific optimizations

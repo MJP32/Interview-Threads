@@ -1,4 +1,4 @@
-package ProducerConsumer;
+package potentially_lockfree.ProducerConsumer;
 
 import java.util.Random;
 import java.util.concurrent.*;

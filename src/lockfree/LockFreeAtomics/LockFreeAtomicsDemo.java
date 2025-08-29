@@ -1,4 +1,4 @@
-package LockFreeAtomics;
+package lockfree.LockFreeAtomics;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;

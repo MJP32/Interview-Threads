@@ -1,4 +1,4 @@
-package OptimisticLocking;
+package lockbased.OptimisticLocking;
 
 import java.util.*;
 import java.util.concurrent.*;
